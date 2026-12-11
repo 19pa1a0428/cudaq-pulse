@@ -2450,6 +2450,8 @@ def _clocked_builder(
             builder.wait_grids = []
     if controller is not None:
         builder.sample_rate = _clocks.sample_rate(controller, target.clock_ghz)
+        if controller.coupling_lines:
+            _coupling_rates(builder, (controller,), (builder.sample_rate,), target.clock_ghz)
         if controller.max_program_duration is not None:
             builder.limit_cycles(
                 max(1, math.floor(controller.max_program_duration * target.clock_ghz + 1e-9))
@@ -2466,7 +2468,41 @@ def _clocked_builder(
                 None if (owner := owners.get((role, qudit))) is None else rates[owner]
             )
             builder.tracer = MixedRates
+        if any(c.coupling_lines for c in system.controllers):
+            _coupling_rates(builder, system.controllers, rates, target.clock_ghz)
     return clocks
+
+
+def _coupling_rates(builder: Any, controllers: Any, rates: Any, program_ghz: float) -> None:
+    """Where a coupling line of *controllers* (whose lines run at *rates*)
+    states a sample rate of its own (``CouplingLine.sample_rate_ghz``), or
+    the controllers run at different ones: give *builder* each coupling
+    line's rate, by the qudits it reaches, and the tracer that makes a
+    waveform's samples again for the line that drives it."""
+    from . import _clocks
+
+    found: dict[tuple[int, ...], tuple[int, int] | None] = {}
+    differ = builder.sample_rate_of is not None
+    for controller, rate in zip(controllers, rates, strict=True):
+        for line in controller.coupling_lines:
+            own = rate
+            if line.sample_rate_ghz is not None:
+                try:
+                    n, d = _clocks.made_for(line.sample_rate_ghz, program_ghz)
+                except ValueError:
+                    # get_coupling_line refuses it, naming the line.
+                    continue
+                own = None if n == d else (n, d)
+            differ = differ or own != rate
+            found[line.qudits] = own
+    if differ:
+        # Read with getattr (kernel/_coupling.py, kernel/_durations.py): a
+        # builder has it only here, the sample rate of each coupling line.
+        builder.coupling_rates = found
+        if builder.tracer is None:
+            from .kernel._mixed_rates import MixedRates
+
+            builder.tracer = MixedRates
 
 
 # Give *module* its control system (``pulse.control_system``): the
