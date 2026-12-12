@@ -13,11 +13,6 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
 
 ### Added
 
-- **An Example for `classical.random_index`.** Its docstring shows a kernel
-  that drives a qudit when the index is 1, simulates it, and prints the two
-  branches, each with probability 1/2, and the value each drew; with
-  `shots_count=`, each shot draws one value instead. A test runs the Example
-  as written (#896).
 - **Kernel ops for the derivative, complex factors and acquisitions, and
   operators on waveforms.** `derivative(w)`, `probe(readout_line, w)` and
   `acquire(probe, offset, weights, levels)` trace to `pulse.derivative`,
@@ -55,6 +50,11 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
   of every pulse, wait and tone change, with each window's weights and
   levels. A controller that states `detectors` refuses such a program for
   now: the checks do not count a window's detector lease yet.
+- **An Example for `classical.random_index`.** Its docstring shows a kernel
+  that drives a qudit when the index is 1, simulates it, and prints the two
+  branches, each with probability 1/2, and the value each drew; with
+  `shots_count=`, each shot draws one value instead. A test runs the Example
+  as written (#896).
 - **Waveform values: `load(values=)` and `rebind` take a list of floats for
   a `!pulse.waveform` value argument.** One sample per cycle, put in as
   `pulse.custom_samples`; a definition and a call take waveforms beside
