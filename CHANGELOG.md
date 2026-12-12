@@ -2087,6 +2087,14 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
   contexts' threads; a load now runs that work in order on the thread that
   calls it, so that it does the same work in every run. What `load` accepts,
   refuses and returns is unchanged.
+- **`SimulationResult.level_populations` and `level_population` raise
+  `pulse.InvalidTypeError` for a qudit or a level of the wrong type.** A
+  string, a float, a bool or any other value that is neither an integer
+  (Python or NumPy) nor a qudit handle was an `InvalidValueError`, like a
+  qudit the result does not model; code that catches `ValueError` for "this
+  qudit is not simulated" could not tell the two apart. A qudit or level of
+  the right type that the result does not have stays an `InvalidValueError`,
+  and every message still names the result's qudits or levels (#886).
 - **`register_quantum_system` refuses a factory that cannot take the text
   after the colon, with `pulse.InvalidTypeError`.** A factory of no arguments
   was accepted and failed only when the system was first asked for, with
