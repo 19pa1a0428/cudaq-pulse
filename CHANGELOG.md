@@ -2025,11 +2025,6 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
 
 ### Changed
 
-- **`Controller`, `ControlSystem`, and `CompileMetrics` print concise reprs.**
-  `Controller` and `ControlSystem` list only fields whose values differ from
-  their defaults (in field order, with `MappingProxyType` shown as `dict` so
-  plain instances round-trip through `eval`), and `CompileMetrics` prints a
-  single-line summary with two-decimal timings.
 - **`qs.qudits` prints a readable repr.** It reads `<17 qudits of
   transmon_surface17>` (`<0 qudits>` for a system with none), one line for any
   number of qudits, in place of Python's default `object at` text.
@@ -2138,6 +2133,11 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
   number a helper's arms returned names it by the call: `the value pick()
   returns from the measurement-conditioned if at line 3`. Kernels without
   such arms trace as before, and do no more work.
+- **`Controller`, `ControlSystem`, and `CompileMetrics` print concise reprs.**
+  `Controller` and `ControlSystem` list only fields whose values differ from
+  their defaults (in field order, with `MappingProxyType` shown as `dict` so
+  plain instances round-trip through `eval`), and `CompileMetrics` prints a
+  single-line summary with two-decimal timings.
 - **A `SimulationResult` prints on one line.** Its `repr` printed the whole
   density matrix, every measurement, every branch and the records, 3,244
   characters over 45 lines for two qudits of three levels. It now prints
