@@ -304,9 +304,7 @@ class Sites:
             )
         return sited
 
-    def written_coupling(
-        self, builder: Any, mark: int, line: Any, waveform: Any, packed: bool
-    ) -> None:
+    def written_coupling(self, builder: Any, mark: int, line: Any, wave: Any, packed: bool) -> None:
         """A drive at its tone on a coupling line, which the fill being
         traced wrote at *mark*: the packed builder writes it past ``emit``,
         so it is noted and numbered here as ``emit`` numbers the others
@@ -317,9 +315,9 @@ class Sites:
         from .kernel._emitter import tracing_frames
         from .kernel.packed_ir_builder import _SITE
 
-        filling.take("pulse.drive", (line, waveform), {}, mark, self.durations)
+        filling.take("pulse.drive", (line, wave), {}, mark, self.durations)
         number = -1 - (self.inserting if self.inserting is not None else 0)
-        cycles = self.durations.get(waveform.vid)
+        cycles = self.durations.get(wave.vid)
         # The innermost kernel instruction being traced, as ``emit`` notes it.
         frames = tracing_frames()
         self.log.append(
@@ -354,14 +352,10 @@ class _Filling:
     zero on each, and drive and wait on the coupling lines that reach its
     own qudit, at their tones) and how long it is on each line."""
 
-    __slots__ = ("name", "line", "tone", "qudits", "ops", "drives", "qudit")
+    __slots__ = ("name", "line", "tone", "qudits", "ops", "drives")
 
-    def __init__(
-        self, name: str, line: Any, tone: Any, qudits: dict[int, int], qudit: int | None = None
-    ) -> None:
+    def __init__(self, name: str, line: Any, tone: Any, qudits: dict[int, int]) -> None:
         self.name = name
-        # The qudit whose window it fills.
-        self.qudit = qudit
         self.line = line
         self.tone = tone
         # The trace's qudit of each qudit value, by its id.
@@ -372,6 +366,11 @@ class _Filling:
         self.ops: list[tuple[int, str, Any, int | None]] = []
         # The cursors of the pulses it plays.
         self.drives: list[int] = []
+
+    @property
+    def qudit(self) -> int | None:
+        """The qudit whose window it fills, the qudit of its drive line."""
+        return self.qudits.get(self.line.held.key[0])
 
     def refuse(self, what: str) -> CompilationError:
         return CompilationError(
@@ -398,6 +397,15 @@ class _Filling:
             raise self.refuse(what)
         return qudit
 
+    def _driven(self, chan: Any, operands: tuple[Any, ...]) -> Any:
+        """The other line a drive() of the fill is on, *chan*: as ``_other``
+        gives it, its tone checked. On a coupling line (a tuple of qudits)
+        drive() takes only the line's own tone, which it does not name."""
+        other = self._other(chan, "drives a line that is not a drive line")
+        if other.__class__ is not tuple and operands[2].chan is not chan.held.cells[1]:
+            raise self.refuse("plays a tone that is not its drive line's own")
+        return other
+
     def take(
         self,
         kind: str,
@@ -411,11 +419,8 @@ class _Filling:
             chan = operands[0].chan
             other = None
             if chan is not self.line:
-                other = self._other(chan, "drives a line that is not a drive line")
-            if other.__class__ is tuple:
-                # drive() on a coupling line takes only the line's own tone.
-                pass
-            elif operands[2].chan is not (self.tone if other is None else chan.held.cells[1]):
+                other = self._driven(chan, operands)
+            elif operands[2].chan is not self.tone:
                 raise self.refuse("plays a tone that is not its drive line's own")
             cycles = durations.get(operands[1].vid)
             if cycles.__class__ is not int:
@@ -815,7 +820,7 @@ class _SiteTracer:
         name = fill.__name__
         line, tone = held.cells
         calls, readouts = len(builder.classical), builder._n_readouts
-        filling = sites.filling = _Filling(name, line, tone, builder._qref_to_qudit, qudit)
+        filling = sites.filling = _Filling(name, line, tone, builder._qref_to_qudit)
         colour = None if sites.colours is None else sites.colours[0][qudit]
         key = (qudit, window, colour)
         record = sites.records.get(key)
@@ -840,13 +845,7 @@ class _SiteTracer:
         if len(builder.classical) != calls or builder._n_readouts != readouts:
             raise _does_more()
         reached: dict[Any, int] = {}
-        others = filling.reached() - {qudit}
-        try:
-            ordered = sorted(others)
-        except TypeError:
-            # Drive lines (qudits) and coupling lines (tuples) together.
-            ordered = sorted(others, key=_line_order)
-        for other in ordered:
+        for other in sorted(filling.reached() - {qudit}, key=_line_order):
             cycles, shifted = filling.totals(other)
             if abs(shifted) > 1e-9:
                 raise filling.refuse(
@@ -1896,12 +1895,15 @@ def _sync_shifts(
             role, qudit = lines[event.line]
             if role in ("readout", "coupling"):
                 on_qudit.append((qudit, _outer(event), event.start, event.end))
-        elif event.tone < 0 and event.kind == "drive" and lines[event.line][0] == "coupling":
-            for qudit in _pumped(lines, event):
-                on_qudit.append((qudit, _outer(event), event.start, event.end))
-        # A pulse at its tone from another line, and a change of the
-        # tone's frame or frequency there.
-        if 0 <= event.tone < len(lines) and event.tone != event.line:
+        if event.tone < 0:
+            # A pulse at a coupling line's own tone: time on each qudit it
+            # reaches.
+            if event.kind == "drive" and lines[event.line][0] == "coupling":
+                for qudit in _pumped(lines, event):
+                    on_qudit.append((qudit, _outer(event), event.start, event.end))
+        elif event.tone < len(lines) and event.tone != event.line:
+            # A pulse at its tone from another line, and a change of the
+            # tone's frame or frequency there.
             role, qudit = lines[event.tone]
             if role == "drive":
                 on_qudit.append((qudit, _outer(event), event.start, event.end))
