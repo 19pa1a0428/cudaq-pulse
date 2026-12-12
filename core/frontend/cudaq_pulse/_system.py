@@ -1072,10 +1072,12 @@ class Processor:
         return data
 
 
-def _non_default_repr(obj: Any) -> str:
-    """Repr naming only fields whose values differ from their defaults, in field order."""
+def _non_default_repr(obj: Any, cls: type | None = None) -> str:
+    """Repr naming only fields whose values differ from their defaults, in field order:
+    the fields of *cls*, by default the class of *obj*."""
+    cls = type(obj) if cls is None else cls
     parts: list[str] = []
-    for f in fields(obj):
+    for f in fields(cls):
         if not f.repr:
             continue
         value = getattr(obj, f.name)
@@ -1095,7 +1097,7 @@ def _non_default_repr(obj: Any) -> str:
             continue
         shown = dict(value) if isinstance(value, MappingProxyType) else value
         parts.append(f"{f.name}={shown!r}")
-    return f"{type(obj).__name__}({', '.join(parts)})"
+    return f"{cls.__name__}({', '.join(parts)})"
 
 
 @_dataclass_when_used(frozen=True)
@@ -1791,7 +1793,9 @@ class Controller:
         return self.supports is None or "loop" in self.supports
 
     def __repr__(self) -> str:
-        return _non_default_repr(self)
+        # A controller with coupling lines (_coupling_lines.made_class) adds
+        # them after this repr; its own fields are those of its plain class.
+        return _non_default_repr(self, getattr(type(self), "_plain", type(self)))
 
 
 if not TYPE_CHECKING:
