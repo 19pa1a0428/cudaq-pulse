@@ -154,6 +154,7 @@
 "tests/runtime/test_simulate.py::test_branch_calls_are_call_records" = "what a branch's calls hold"
 "tests/runtime/test_simulate.py::test_a_step_*" = "step-size warnings and errors"
 "tests/runtime/test_simulate.py::test_the_default_step_*" = "the default step size"
+"tests/runtime/test_simulate.py::test_simulation_result_and_branch_answers_docstring_examples" = "the values the docstring Examples print"
 "tests/runtime/test_simulate.py::test_the_check_follows_the_model_s_levels_not_a_transmon_s" = "which levels the step check reads"
 "tests/runtime/test_simulate.py::test_each_qudit_has_its_model_s_levels_unless_simulate_sets_them" = "an option of simulate"
 "tests/runtime/test_simulate.py::test_level_population_names_the_qudits_and_levels_it_has" = "what an error names"

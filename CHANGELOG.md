@@ -123,6 +123,10 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
   has strength 0, and no line of the program reaches both its qudits, so
   it is off.
 
+- **Examples in the `SimulationResult` and `Branch.answers` docstrings.**
+  `SimulationResult.level_populations`, `SimulationResult.level_population`,
+  `SimulationResult.postselect`, and `Branch.answers` now include runnable
+  `Example::` blocks on the Simulation API page.
 - **An idle fill may drive the coupling line of its qudit.** The fill of
   `pulse.IdleReplacement` may drive a coupling line that reaches its own
   qudit, at the line's tone (`tone=line.tone`), on the terms of a fill
