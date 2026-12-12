@@ -838,7 +838,6 @@ def test_a_numpy_t_end_or_dt_ns_simulates_as_a_python_float_without_warning(nump
     assert np.array_equal(result.density_matrix, expected.density_matrix)
 
 
-@pytest.mark.level1
 def test_simulation_result_and_branch_answers_docstring_examples():
     from cudaq_pulse import classical
 
