@@ -2111,6 +2111,16 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
 - The bytecode decoder skips source-position records for CPython's inline
   caches, reducing peak memory while compiling large kernels. Source spans
   for instructions are preserved.
+- **`simulate` and `simulate_map` check each option before the program is
+  lowered.** An `integrator` other than `"rk4"` on the CPU backend, which
+  integrates with RK4 and ignored it, raises `InvalidValueError` that says
+  it applies to `backend="gpu"`. A `handlers` that is not a mapping and a
+  `latency_branching` that is not a bool, which ran, raise
+  `InvalidTypeError`, as does an `integrator`, `backend`, `dephasing` or
+  `branches` that is not a string, naming the choices. A negative `seed`
+  raises `InvalidValueError` (it raised `InvalidTypeError`). `simulate_map`
+  checks `backend`, `integrator` and `dephasing` the same way before it
+  lowers the program and runs its simulations (#867).
 - **`backends.get()` and `backends.register()` error messages include actionable
   hints.** `BackendNotFoundError` suggests a close registered or installed
   backend name (`did you mean ...?`) and mentions calling
