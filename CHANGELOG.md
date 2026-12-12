@@ -2140,6 +2140,10 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
   `model_with_decay` reads a `|1>` that decays during the window as 0, as
   before, now as a mixture of row 1 and a certain 0.
 
+- **`qs.qudit()` rejects non-string arguments with `InvalidTypeError`.** Passing
+  an integer index points to `qs.qudits[i]`, passing a `Qudit` handle notes that
+  it is already a handle, and any other non-`str` value names its type instead of
+  searching for it as a label.
 - **A `transmon_lattice` name with a qudit count that is not a whole number
   says what it got.** `pulse.quantum_system("transmon_lattice:-1")`, `:4.0`
   or `:four` said the system needs a qudit count; it now says
