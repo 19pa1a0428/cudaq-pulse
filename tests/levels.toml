@@ -151,6 +151,7 @@
 "tests/physics/test_drag.py::test_leakage_and_transfer_against_beta" = "the rest of the sweep over beta"
 "tests/physics/test_single_qudit.py::test_ramsey_and_echo_keep_the_tone_phase_across_waits" = "the rest of the sweep over detuning and wait"
 "tests/runtime/test_simulate.py::test_simulate_*" = "how simulate takes its arguments"
+"tests/runtime/test_simulate.py::test_branch_calls_are_call_records" = "what a branch's calls hold"
 "tests/runtime/test_simulate.py::test_a_step_*" = "step-size warnings and errors"
 "tests/runtime/test_simulate.py::test_the_default_step_*" = "the default step size"
 "tests/runtime/test_simulate.py::test_the_check_follows_the_model_s_levels_not_a_transmon_s" = "which levels the step check reads"

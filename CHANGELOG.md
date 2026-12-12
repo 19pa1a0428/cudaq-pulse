@@ -73,6 +73,11 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
   own derivative); the controller export writes a `derivative` node over
   its waveform, and a complex factor as the `mul` of the waveform and a
   `square` of the factor (no new key).
+- **Export and document `CallRecord` on `cudaq_pulse.runtime.simulate`.**
+  `CallRecord` (the entries of `Branch.calls`) is now exported from
+  `cudaq_pulse.runtime.simulate` and documented on the Simulation API page
+  with descriptions for every field (`function`, `compiled_name`,
+  `start_ns`, `inputs`, `answer`, and `in_time`).
 - **`sample_waveform(node, n, samples_per_cycle, at=...)`: where in its
   period each sample is taken.** `at` is a fraction of the sample period,
   0 (the period's start, as before and the default) to below 1; a backend
