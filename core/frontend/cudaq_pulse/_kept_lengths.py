@@ -21,7 +21,7 @@ from collections.abc import Sequence
 from operator import itemgetter
 from typing import Any
 
-from ._named_values import _COPIED, _copied
+from ._named_values import _COPIED, _copied, copy_programs
 from ._programs import _CheckedPerCall, _schedule_args
 from .compiler import _LISTED_EVENTS, ScheduledEvent, ScheduledKernel, _View
 
@@ -165,6 +165,7 @@ def keep(lowered: ScheduledKernel) -> ScheduledKernel:
             setattr(kept, name, getattr(lowered, name))
         except AttributeError:
             pass
+    copy_programs(lowered, kept)
     keep_module(kept)
     return kept
 

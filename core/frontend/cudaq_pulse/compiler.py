@@ -923,8 +923,8 @@ class ScheduledKernel:
         "__weakref__",
         # A program split into the programs its controller runs one after
         # another (``programs``): them, and the cycle each starts at in this
-        # one; None for a program that is not split (unset on a call's view,
-        # which is made without __init__).
+        # one; unset for a program that is not split (a copy takes it apart
+        # from the other slots: _named_values._NOT_COPIED).
         "_programs",
         # What a loaded module was loaded from (``load``'s arguments, or
         # their ``_load._Read`` with the state its rebinds share); unset for
@@ -950,7 +950,7 @@ class ScheduledKernel:
     # How many values bind takes: set by a generic module's first bind.
     _arity: int
     _export_parts: _Parts
-    _programs: tuple[tuple[ScheduledKernel, ...], tuple[int, ...]] | None
+    _programs: tuple[tuple[ScheduledKernel, ...], tuple[int, ...]]
     _loaded_from: Any
     # Whether its calls take the module kept for their lengths
     # (``_kept_lengths``).
@@ -990,9 +990,6 @@ class ScheduledKernel:
         self.classical: tuple[Any, ...] = ()
         # Whether ops read values measurements select while the program runs.
         self.runtime_selects = False
-        # Set, so that a copy of the program (load's, a kept one) takes it
-        # without an AttributeError raised and caught.
-        self._programs = None
 
     def bind(self, values: Sequence[float]) -> ScheduledKernel:
         """This module with values for its float parameters, sharing it.
