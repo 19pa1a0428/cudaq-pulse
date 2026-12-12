@@ -2036,6 +2036,11 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
   What every program, schedule, export and error says is unchanged. The perf
   gate counts a new case, `first_idle_replacement`: a small job's first
   idle replacement in a process, never warmed.
+- **`examples/03_t1_t2_dissipator.py` asserts what it prints.** Each T1
+  population is within 0.01 of the decay it prints beside it, the Ramsey
+  populations fall towards 0.5 without crossing it and the echo populations
+  rise towards it, so a change that broke the dissipator fails
+  `tests/test_examples.py` instead of only changing the numbers (#900).
 - **An idle replacement traces each fill once per qudit and window length.**
   A fill not aligned at its window's start was traced twice in each window,
   once to learn its length and once to write it, and a window of a length
