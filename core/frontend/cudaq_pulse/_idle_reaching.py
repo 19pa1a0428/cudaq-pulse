@@ -10,7 +10,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from ._idle_windows import _Event, _first, _line_name, _overlap, _pumped, gaps
+from ._idle_windows import _Event, _first, _line_name, _pumped, gaps
+
+# Named as its own: _idle_fills.Counting swaps it to count the exact tests.
+from ._idle_windows import _overlap as _overlap
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
