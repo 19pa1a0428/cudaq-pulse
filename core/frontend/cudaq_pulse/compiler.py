@@ -946,7 +946,8 @@ class ScheduledKernel:
         "__weakref__",
         # A program split into the programs its controller runs one after
         # another (``programs``): them, and the cycle each starts at in this
-        # one; unset for a program that is not split.
+        # one; unset for a program that is not split (a copy takes it apart
+        # from the other slots: _named_values._NOT_COPIED).
         "_programs",
         # What a loaded module was loaded from (``load``'s arguments, or
         # their ``_load._Read`` with the state its rebinds share); unset for
@@ -1268,20 +1269,14 @@ class ScheduledKernel:
         simulated and printed as any) that starts at cycle 0. Program k
         plays what this one plays from its cycle ``program_starts[k]``;
         the controller waits ``Shot.program_gap`` between them."""
-        try:
-            pieces: tuple[ScheduledKernel, ...] = self._programs[0]
-        except AttributeError:
-            return (self,)
-        return pieces
+        split = getattr(self, "_programs", None)
+        return (self,) if split is None else split[0]
 
     @property
     def program_starts(self) -> tuple[int, ...]:
         """The cycle of this program each of ``programs`` starts at."""
-        try:
-            starts: tuple[int, ...] = self._programs[1]
-        except AttributeError:
-            return (0,)
-        return starts
+        split = getattr(self, "_programs", None)
+        return (0,) if split is None else split[1]
 
     @property
     def duration(self) -> Time:
